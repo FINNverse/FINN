@@ -135,7 +135,22 @@ year of a site's \code{env} is step k), whatever the values of \code{env$year}; 
 years of \code{env} are kept as the attribute \code{"env_years"}, with which
 \code{\link[=comparePlot]{comparePlot()}} places observations. When \code{return_cohorts} is set, \verb{$long$cohort} / \verb{$wide$cohort} add
 the per-cohort state (\code{dbh}, \code{trees}, \code{species}, growth \code{g}, mortality \code{m},
-...) for the requested timesteps.
+\code{trees_before}, the stems at the start of the step) for the requested
+timesteps; \verb{$wide$cohort} has one row per (\code{siteID}, \code{patchID},
+\code{cohortID}, \code{year}).
+
+The cohort table of a step is the stand at the END of that step: cohorts
+that died out in the step have already been removed. A cohort whose last
+stems die in step t therefore has its last row at step t - 1 and none at
+step t; it does not appear with \code{trees = 0}. (Rows with \code{trees} below 0.5
+can still occur where a patch keeps empty slots because another patch of
+the run has more cohorts; they are not living cohorts.) Losses taken from
+consecutive rows of a cohort, or from \code{trees_before - trees}, miss the
+stems of every cohort that dies out. Count a missing row as 0 stems, or
+take the losses from the stem balance of the site table: per site and
+species, \code{trees} at step t - 1 plus \code{reg} at step t minus \code{trees} at
+step t (both are mean stems per patch; the recruits of a step enter after
+its deaths).
 }
 \description{
 Simulates every site of \code{env} forward through its years, starting from the

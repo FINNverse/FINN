@@ -1,3 +1,24 @@
+# FINN (development version)
+
+## Bug fixes
+
+* `simulateForest()` / `predict()` with `return_cohorts`: the cohort ids were
+  built as int32 tensors from R integer arrays, which torch does not copy. Once
+  R freed and reused that memory, the ids changed. The cohort table then had
+  duplicated and out-of-range ids and lost living cohorts. This happened in
+  single-site runs, about 1 call in 170 in one application. The ids are now
+  copied into memory the tensor owns. The simulated stand and the site table
+  never depended on the ids. The per-tree loss (`fit(loss_resolution = "tree")`)
+  finds its trees by these ids, so it could be hit in the same way. Results
+  that were not hit are unchanged (#83).
+
+## Documentation
+
+* The cohort table of `simulateForest()` / `predict()` is the living stand at
+  the end of each step. A cohort that dies out in step t has no row at step t.
+  The `@return` section now says this and how to count losses from the
+  site-table stem balance (#83).
+
 # FINN 0.2.1
 
 A bug-fix release. No argument, default or default result changes; each fix

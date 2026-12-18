@@ -151,6 +151,28 @@ aggregate_species = function(labels, samples, sp) {
   lapply(seq_len(k), function(v) out[v, , ])
 }
 
+#' Cohort ids as an int32 tensor that holds its own copy of the ids
+#'
+#' `torch_tensor()` of an R integer array with `dtype = torch_int32()` does not
+#' copy the data (seen with torch 0.15.1): the tensor reads the memory of the R
+#' array, a temporary that the garbage collector frees. Once R reuses that
+#' memory, the ids in the tensor change. In `forward()` this corrupted the
+#' cohort ids of `return_cohorts`: duplicated and out-of-range ids, and cohorts
+#' whose id became 0 were dropped from the cohort table. Building the tensor as
+#' int64 copies the data, and the conversion to int32 copies it again into
+#' memory the tensor owns (FINNverse/FINN#83).
+#'
+#' @param ids Integer vector of ids, in column-major order of `dim`.
+#' @param dim Integer vector, the tensor shape.
+#' @param device The device of the tensor.
+#' @return An int32 tensor of shape `dim`.
+#' @keywords internal
+#' @noRd
+id_tensor = function(ids, dim, device) {
+  torch::torch_tensor(array(as.integer(ids), dim = dim), dtype = torch::torch_int64(),
+                      device = device)$to(dtype = torch::torch_int32())
+}
+
 
 # Per-site, per-species sums (or means) of cohort values: every sample is
 # scattered into a species tensor and reduced over the patches. The time loop
